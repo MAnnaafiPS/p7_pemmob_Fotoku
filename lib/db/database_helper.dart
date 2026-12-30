@@ -19,18 +19,27 @@ class DatabaseHelper {
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
-    // TODO(Tugas 1 - wajib): naikkan version menjadi 2 dan tambahkan onUpgrade
-    // berisi ALTER TABLE notes ADD COLUMN image_path TEXT.
-    return await openDatabase(path, version: 1, onCreate: _createDB);
+    return await openDatabase(
+      path,
+      version: 2,
+      onCreate: _createDB,
+      onUpgrade: _onUpgrade,
+    );
   }
 
-  Future _createDB(Database db, int version) async {
-    // TODO(Tugas 1 - wajib): tambahkan kolom image_path TEXT.
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE notes ADD COLUMN image_path TEXT');
+    }
+  }
+
+  Future<void> _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE notes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
-        content TEXT NOT NULL
+        content TEXT NOT NULL,
+        image_path TEXT
       )
     ''');
   }
